@@ -50,6 +50,8 @@ extern "C" JNIEXPORT jboolean JNICALL
 Java_com_akryx_aat01_ai_NativeLlamaJni_nativeLoadModel(
         JNIEnv* env, jclass, jstring jPath, jint nCtx, jint nThreads, jint nBatch,
         jboolean useMmap, jboolean useMlock) {
+    (void)useMmap;
+    (void)useMlock;
     std::lock_guard<std::mutex> lock(g_mutex);
     free_unlocked();
     if (!jPath) return JNI_FALSE;
@@ -58,8 +60,6 @@ Java_com_akryx_aat01_ai_NativeLlamaJni_nativeLoadModel(
     llama_backend_init();
 
     llama_model_params mparams = llama_model_default_params();
-    mparams.use_mmap = (useMmap == JNI_TRUE);
-    mparams.use_mlock = (useMlock == JNI_TRUE);
 
     g_model = llama_model_load_from_file(path, mparams);
     env->ReleaseStringUTFChars(jPath, path);
